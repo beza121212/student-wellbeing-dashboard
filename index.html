@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student Wellness & Academic Performance Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- React + ReactDOM + Babel + Recharts (UMD) -->
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/recharts/umd/Recharts.min.js"></script>
+
+  
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f3f6fb;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      #root {
+        min-height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const {
+        BarChart,
+        Bar,
+        XAxis,
+        YAxis,
+        Tooltip,
+        CartesianGrid,
+        ResponsiveContainer,
+        ScatterChart,
+        Scatter,
+        Legend,
+        LineChart,
+        Line,
+      } = Recharts;
+
+      const COLORS = {
+        background: "#f3f6fb",
+        cardBg: "#ffffff",
+        primaryText: "#1f2933",
+        mutedText: "#6b7280",
+        accentBlue: "#2563eb",
+        accentBlueLight: "#60a5fa",
+        accentTeal: "#14b8a6",
+        border: "#e5e7eb",
+      };
+
+      const csvData = `StudentID,HoursSleep,StressLevel,AnxietyScore,ScreenTimeHours,AcademicPerformance
+S001,7.5,4,19,4.9,90
+S002,8.7,4,26,5.3,85
+S003,7.8,4,37,4.9,82
+S004,8.2,4,32,3.7,90
+S005,7.2,6,53,5.4,78
+S006,6.0,8,73,6.4,63
+S007,4.0,10,81,8.8,44
+S008,6.8,6,53,6.6,73
+S009,5.4,7,51,6.7,72
+S010,8.6,3,31,3.3,94
+S011,6.2,7,50,5.5,71
+S012,8.3,4,27,2.6,85
+S013,6.3,6,39,4.8,77
+S014,8.2,4,42,4.3,86
+S015,7.4,4,41,4.3,88
+S016,7.1,6,49,5.0,79
+S017,6.9,6,46,5.0,78
+S018,6.7,6,39,4.3,81
+S019,7.3,4,33,4.2,86
+S020,5.5,7,65,6.8,63
+S021,7.8,4,33,4.7,88
+S022,6.3,7,44,5.5,73
+S023,4.3,9,67,7.0,55
+S024,5.1,8,66,8.0,62
+S025,7.3,4,39,4.9,84
+S026,4.1,10,90,8.9,37
+S027,6.6,6,46,4.4,79
+S028,4.9,8,60,6.1,68
+S029,7.3,4,30,3.4,91
+S030,7.4,4,41,4.0,84
+S031,4.1,9,81,7.7,47
+S032,4.6,9,81,8.0,46
+S033,7.6,4,35,4.7,85
+S034,7.1,5,46,5.1,76
+S035,4.0,9,84,7.9,46
+S036,3.4,10,87,8.7,40
+S037,7.2,5,37,4.8,83
+S038,4.1,9,79,7.5,52
+S039,4.9,8,59,6.5,66
+S040,5.6,7,56,5.2,69
+S041,8.6,5,33,6.0,80
+S042,6.8,6,44,5.3,78
+S043,8.3,4,26,4.6,90
+S044,4.3,10,79,8.3,45
+S045,5.4,7,57,5.9,70
+S046,4.1,9,76,7.4,51
+S047,4.1,9,71,7.5,53
+S048,5.3,7,57,6.0,67
+S049,6.3,6,55,5.6,71
+S050,3.4,10,82,8.7,43
+S051,7.2,5,44,5.3,78
+S052,7.7,4,29,4.3,87
+S053,7.4,4,38,5.2,81
+S054,4.4,9,69,7.6,56
+S055,7.3,5,48,5.2,79
+S056,7.5,4,32,4.8,84
+S057,3.2,10,86,8.1,38
+S058,6.3,6,49,5.3,74
+S059,6.3,6,56,5.7,69
+S060,5.1,8,67,6.2,61
+S061,5.3,8,61,6.0,65
+S062,5.8,7,51,5.9,72
+S063,7.0,5,48,4.4,79
+S064,5.3,7,63,5.5,65
+S065,5.1,8,69,6.4,62
+S066,7.7,4,44,5.1,82
+S067,6.7,6,47,5.5,76
+S068,6.9,6,46,5.0,80
+S069,8.3,4,37,4.0,84
+S070,5.9,7,56,6.0,69
+S071,8.9,4,32,4.7,86
+S072,4.3,9,75,7.8,50
+S073,7.0,5,43,4.8,78
+S074,8.1,4,34,3.8,85
+S075,4.0,9,70,7.5,52
+S076,4.8,8,68,6.7,59
+S077,4.1,9,79,7.8,53
+S078,4.8,8,72,7.3,57
+S079,5.0,8,66,6.6,62
+S080,7.9,4,40,4.7,84
+S081,4.2,9,75,7.2,55
+S082,7.2,5,39,4.1,84
+S083,3.4,10,84,8.5,40
+S084,6.1,7,54,5.7,71
+S085,7.4,4,32,4.9,86
+S086,4.0,9,82,7.7,46
+S087,4.3,9,71,7.3,55
+S088,7.4,5,45,4.7,81
+S089,4.3,9,75,7.3,51
+S090,7.6,4,41,4.5,83
+S091,7.8,4,37,4.7,86
+S092,4.3,9,72,7.1,54
+S093,4.5,9,77,7.4,50
+S094,6.8,6,43,5.7,77
+S095,4.9,8,60,7.0,61
+S096,7.3,4,32,3.9,90
+S097,7.0,5,42,4.7,78
+S098,6.5,6,44,4.7,78
+S099,5.1,7,60,5.9,66
+S100,3.9,9,84,7.9,40
+S101,7.2,5,42,4.8,80
+S102,4.1,9,84,7.6,45
+S103,7.2,5,46,5.3,77
+S104,5.6,7,55,5.3,71
+S105,7.7,4,38,4.2,87
+S106,5.1,8,63,6.4,62
+S107,6.6,6,48,5.3,76
+S108,5.9,7,57,6.0,68
+S109,6.9,5,50,5.3,75
+S110,5.4,7,60,5.9,68
+S111,6.8,6,51,5.3,74
+S112,5.5,7,58,5.8,69
+S113,7.0,5,47,4.9,78
+S114,4.7,8,67,6.4,61
+S115,7.4,4,37,4.3,84
+S116,4.5,8,66,7.2,57
+S117,6.8,6,46,5.4,76
+S118,4.0,10,86,8.5,36
+S119,6.3,6,51,5.6,72
+S120,6.2,6,51,5.4,73`;
+
+      function parseCsvToData(csv) {
+        const lines = csv.trim().split("\n");
+        const rows = lines.slice(1);
+        return rows.map((line) => {
+          const [studentId, sleep, stress, anxiety, screen, performance] =
+            line.split(",");
+          return {
+            studentId,
+            hoursSleep: parseFloat(sleep),
+            stressLevel: parseFloat(stress),
+            anxietyScore: parseFloat(anxiety),
+            screenTimeHours: parseFloat(screen),
+            academicPerformance: parseFloat(performance),
+          };
+        });
+      }
+
+      function getAverage(data, key) {
+        if (!data.length) return 0;
+        const sum = data.reduce((acc, d) => acc + (d[key] ?? 0), 0);
+        return sum / data.length;
+      }
+
+      function groupByRoundedSleep(data) {
+        const groups = {};
+        data.forEach((d) => {
+          const h = Math.round(d.hoursSleep);
+          if (!groups[h]) {
+            groups[h] = { hoursSleep: h, count: 0, avgPerformance: 0 };
+          }
+          groups[h].count += 1;
+          groups[h].avgPerformance += d.academicPerformance;
+        });
+        return Object.values(groups).map((g) => ({
+          hoursSleep: g.hoursSleep,
+          avgAcademicPerformance: g.avgPerformance / g.count,
+        }));
+      }
+
+      function groupByStress(data) {
+        const groups = {};
+        data.forEach((d) => {
+          const s = d.stressLevel;
+          if (!groups[s]) {
+            groups[s] = { stressLevel: s, count: 0, avgPerformance: 0 };
+          }
+          groups[s].count += 1;
+          groups[s].avgPerformance += d.academicPerformance;
+        });
+        return Object.values(groups)
+          .sort((a, b) => a.stressLevel - b.stressLevel)
+          .map((g) => ({
+            stressLevel: g.stressLevel,
+            avgAcademicPerformance: g.avgPerformance / g.count,
+          }));
+      }
+
+      const { useState, useMemo } = React;
+
+      function WellnessDashboard() {
+        const allData = useMemo(() => parseCsvToData(csvData), []);
+        const [sleepFilter, setSleepFilter] = useState("all");
+        const [stressFilter, setStressFilter] = useState("all");
+        const [searchTerm, setSearchTerm] = useState("");
+
+        const filteredData = useMemo(() => {
+          return allData.filter((d) => {
+            let sleepOk = true;
+            if (sleepFilter === "low") sleepOk = d.hoursSleep < 5;
+            if (sleepFilter === "medium")
+              sleepOk = d.hoursSleep >= 5 && d.hoursSleep <= 7;
+            if (sleepFilter === "high") sleepOk = d.hoursSleep > 7;
+
+            let stressOk = true;
+            if (stressFilter === "low") stressOk = d.stressLevel <= 4;
+            if (stressFilter === "medium")
+              stressOk = d.stressLevel >= 5 && d.stressLevel <= 7;
+            if (stressFilter === "high") stressOk = d.stressLevel >= 8;
+
+            const searchOk =
+              !searchTerm ||
+              d.studentId.toLowerCase().includes(searchTerm.toLowerCase());
+
+            return sleepOk && stressOk && searchOk;
+          });
+        }, [allData, sleepFilter, stressFilter, searchTerm]);
+
+        const avgSleep = getAverage(filteredData, "hoursSleep");
+        const avgStress = getAverage(filteredData, "stressLevel");
+        const avgAnxiety = getAverage(filteredData, "anxietyScore");
+        const avgScreen = getAverage(filteredData, "screenTimeHours");
+        const avgPerformance = getAverage(filteredData, "academicPerformance");
+
+        const sleepPerfData = useMemo(
+          () => groupByRoundedSleep(filteredData),
+          [filteredData]
+        );
+        const stressPerfData = useMemo(
+          () => groupByStress(filteredData),
+          [filteredData]
+        );
+
+        const handleExportCsv = () => {
+          const headers = [
+            "StudentID",
+            "HoursSleep",
+            "StressLevel",
+            "AnxietyScore",
+            "ScreenTimeHours",
+            "AcademicPerformance",
+          ];
+          const rows = filteredData.map((d) => [
+            d.studentId,
+            d.hoursSleep,
+            d.stressLevel,
+            d.anxietyScore,
+            d.screenTimeHours,
+            d.academicPerformance,
+          ]);
+          const csvContent =
+            [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+
+          const blob = new Blob([csvContent], {
+            type: "text/csv;charset=utf-8;",
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", "filtered_students.csv");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div
+            style={{
+              minHeight: "100vh",
+              padding: "1.5rem",
+              backgroundColor: COLORS.background,
+            }}
+          >
+            <style>
+              {`
+              .wd-card {
+                background: ${COLORS.cardBg};
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+              }
+              .wd-card-hover {
+                transition: transform 0.18s ease, box-shadow 0.18s ease;
+              }
+              .wd-card-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(15, 23, 42, 0.10);
+              }
+              .wd-filter-card {
+                border-radius: 10px;
+                background: rgba(255,255,255,0.9);
+                border: 1px solid ${COLORS.border};
+              }
+              .wd-label {
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: ${COLORS.mutedText};
+              }
+              .wd-select,
+              .wd-input {
+                width: 100%;
+                margin-top: 0.25rem;
+                padding: 0.45rem 0.6rem;
+                border-radius: 999px;
+                border: 1px solid ${COLORS.border};
+                background: #ffffff;
+                font-size: 0.85rem;
+                outline: none;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+              }
+              .wd-select:focus,
+              .wd-input:focus {
+                border-color: ${COLORS.accentBlue};
+                box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+              }
+              .wd-button {
+                border-radius: 999px;
+                border: none;
+                padding: 0.5rem 0.9rem;
+                background: linear-gradient(135deg, ${COLORS.accentBlue}, ${COLORS.accentBlueLight});
+                color: white;
+                font-size: 0.85rem;
+                font-weight: 500;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+              }
+              .wd-button:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+              }
+              .wd-button:active {
+                transform: translateY(0);
+                box-shadow: none;
+                opacity: 0.9;
+              }
+              .wd-table-row-hover:hover {
+                background-color: #eef2ff;
+              }
+            `}
+            </style>
+
+            {/* Header */}
+            <header style={{ marginBottom: "1.5rem" }}>
+              <h1
+                style={{
+                  fontSize: "1.9rem",
+                  fontWeight: 700,
+                  marginBottom: "0.25rem",
+                  color: COLORS.primaryText,
+                }}
+              >
+                Student Wellness & Academic Performance Dashboard
+              </h1>
+              <p
+                style={{
+                  color: COLORS.mutedText,
+                  maxWidth: 700,
+                  fontSize: "0.95rem",
+                }}
+              >
+                Explore how sleep, stress, anxiety, and screen time relate to
+                academic performance. Built for wellness counselors and academic
+                advisors to quickly identify students who may need support.
+              </p>
+            </header>
+
+            {/* Filters */}
+            <section
+              className="wd-card wd-card-hover wd-filter-card"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "1rem",
+                padding: "0.9rem 1rem",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <div style={{ minWidth: 160, flex: "1 1 160px" }}>
+                <div className="wd-label">Sleep Range</div>
+                <select
+                  value={sleepFilter}
+                  onChange={(e) => setSleepFilter(e.target.value)}
+                  className="wd-select"
+                >
+                  <option value="all">All students</option>
+                  <option value="low">&lt; 5 hours (very low)</option>
+                  <option value="medium">5–7 hours (moderate)</option>
+                  <option value="high">&gt; 7 hours (healthy)</option>
+                </select>
+              </div>
+
+              <div style={{ minWidth: 160, flex: "1 1 160px" }}>
+                <div className="wd-label">Stress Level</div>
+                <select
+                  value={stressFilter}
+                  onChange={(e) => setStressFilter(e.target.value)}
+                  className="wd-select"
+                >
+                  <option value="all">All levels</option>
+                  <option value="low">Low (1–4)</option>
+                  <option value="medium">Medium (5–7)</option>
+                  <option value="high">High (8–10)</option>
+                </select>
+              </div>
+
+              <div style={{ minWidth: 200, flex: "2 1 220px" }}>
+                <div className="wd-label">Search by Student ID</div>
+                <input
+                  type="text"
+                  placeholder="Type to filter, e.g., S045"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="wd-input"
+                />
+              </div>
+            </section>
+
+            {/* KPI Cards */}
+            <section
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                gap: "1rem",
+                marginBottom: "1.5rem",
+              }}
+            >
+              {[
+                { label: "Avg Sleep (hrs)", value: avgSleep.toFixed(1) },
+                {
+                  label: "Avg Stress (1–10)",
+                  value: avgStress.toFixed(1),
+                },
+                {
+                  label: "Avg Anxiety (0–100)",
+                  value: avgAnxiety.toFixed(1),
+                },
+                {
+                  label: "Avg Screen Time (hrs)",
+                  value: avgScreen.toFixed(1),
+                },
+                {
+                  label: "Avg Academic Score",
+                  value: avgPerformance.toFixed(1),
+                },
+              ].map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="wd-card wd-card-hover"
+                  style={{ padding: "0.85rem 1rem" }}
+                >
+                  <div
+                    style={{
+                      fontSize: "0.8rem",
+                      color: COLORS.mutedText,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.03em",
+                    }}
+                  >
+                    {kpi.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "1.5rem",
+                      fontWeight: 600,
+                      marginTop: 4,
+                      color: COLORS.accentBlue,
+                    }}
+                  >
+                    {isNaN(kpi.value) ? "—" : kpi.value}
+                  </div>
+                </div>
+              ))}
+            </section>
+
+            {/* Charts */}
+            <section
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "1.5rem",
+                marginBottom: "1.5rem",
+              }}
+            >
+              {/* Chart 1: Sleep vs Avg Academic Performance */}
+              <div
+                className="wd-card wd-card-hover"
+                style={{ padding: "0.75rem 1rem 1rem" }}
+              >
+                <h2
+                  style={{
+                    fontSize: "1rem",
+                    marginBottom: "0.5rem",
+                    color: COLORS.primaryText,
+                  }}
+                >
+                  Sleep vs Academic Performance (Averages)
+                </h2>
+                <div style={{ width: "100%", height: 260 }}>
+                  <ResponsiveContainer>
+                    <BarChart data={sleepPerfData}>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#e5e7eb"
+                      />
+                      <XAxis
+                        dataKey="hoursSleep"
+                        label={{
+                          value: "Hours of Sleep",
+                          position: "insideBottom",
+                          offset: -5,
+                          fill: COLORS.mutedText,
+                          fontSize: 12,
+                        }}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 8,
+                          border: `1px solid ${COLORS.border}`,
+                          boxShadow: "0 8px 16px rgba(15,23,42,0.12)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Bar
+                        dataKey="avgAcademicPerformance"
+                        name="Avg Academic Score"
+                        fill={COLORS.accentBlue}
+                        radius={[6, 6, 0, 0]}
+                        animationDuration={800}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Chart 2: Stress vs Academic Performance */}
+              <div
+                className="wd-card wd-card-hover"
+                style={{ padding: "0.75rem 1rem 1rem" }}
+              >
+                <h2
+                  style={{
+                    fontSize: "1rem",
+                    marginBottom: "0.5rem",
+                    color: COLORS.primaryText,
+                  }}
+                >
+                  Stress vs Academic Performance
+                </h2>
+                <div style={{ width: "100%", height: 260 }}>
+                  <ResponsiveContainer>
+                    <ScatterChart>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#e5e7eb"
+                      />
+                      <XAxis
+                        type="number"
+                        dataKey="stressLevel"
+                        name="Stress"
+                        domain={[0, 10]}
+                        label={{
+                          value: "Stress Level (1–10)",
+                          position: "insideBottom",
+                          offset: -5,
+                          fill: COLORS.mutedText,
+                          fontSize: 12,
+                        }}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="academicPerformance"
+                        name="Academic Performance"
+                        domain={[0, 100]}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <Tooltip
+                        cursor={{ strokeDasharray: "3 3" }}
+                        contentStyle={{
+                          borderRadius: 8,
+                          border: `1px solid ${COLORS.border}`,
+                          boxShadow: "0 8px 16px rgba(15,23,42,0.12)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Scatter
+                        name="Students"
+                        data={filteredData}
+                        fill={COLORS.accentTeal}
+                        isAnimationActive={true}
+                        animationDuration={800}
+                      />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Chart 3: Screen Time vs Anxiety */}
+              <div
+                className="wd-card wd-card-hover"
+                style={{ padding: "0.75rem 1rem 1rem" }}
+              >
+                <h2
+                  style={{
+                    fontSize: "1rem",
+                    marginBottom: "0.5rem",
+                    color: COLORS.primaryText,
+                  }}
+                >
+                  Screen Time vs Anxiety
+                </h2>
+                <div style={{ width: "100%", height: 260 }}>
+                  <ResponsiveContainer>
+                    <ScatterChart>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#e5e7eb"
+                      />
+                      <XAxis
+                        type="number"
+                        dataKey="screenTimeHours"
+                        name="Screen Time"
+                        domain={[0, 12]}
+                        label={{
+                          value: "Screen Time (hrs/day)",
+                          position: "insideBottom",
+                          offset: -5,
+                          fill: COLORS.mutedText,
+                          fontSize: 12,
+                        }}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="anxietyScore"
+                        name="Anxiety"
+                        domain={[0, 100]}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <Tooltip
+                        cursor={{ strokeDasharray: "3 3" }}
+                        contentStyle={{
+                          borderRadius: 8,
+                          border: `1px solid ${COLORS.border}`,
+                          boxShadow: "0 8px 16px rgba(15,23,42,0.12)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Legend />
+                      <Scatter
+                        name="Students"
+                        data={filteredData}
+                        fill={COLORS.accentBlueLight}
+                        isAnimationActive={true}
+                        animationDuration={800}
+                      />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Chart 4: Avg Academic Performance by Stress Level */}
+              <div
+                className="wd-card wd-card-hover"
+                style={{ padding: "0.75rem 1rem 1rem" }}
+              >
+                <h2
+                  style={{
+                    fontSize: "1rem",
+                    marginBottom: "0.5rem",
+                    color: COLORS.primaryText,
+                  }}
+                >
+                  Average Academic Performance by Stress Level
+                </h2>
+                <div style={{ width: "100%", height: 260 }}>
+                  <ResponsiveContainer>
+                    <LineChart data={stressPerfData}>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#e5e7eb"
+                      />
+                      <XAxis
+                        dataKey="stressLevel"
+                        label={{
+                          value: "Stress Level (1–10)",
+                          position: "insideBottom",
+                          offset: -5,
+                          fill: COLORS.mutedText,
+                          fontSize: 12,
+                        }}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        tick={{
+                          fontSize: 12,
+                          fill: COLORS.mutedText,
+                        }}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 8,
+                          border: `1px solid ${COLORS.border}`,
+                          boxShadow: "0 8px 16px rgba(15,23,42,0.12)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="avgAcademicPerformance"
+                        name="Avg Academic Score"
+                        stroke={COLORS.accentBlue}
+                        strokeWidth={2}
+                        dot={{ r: 3 }}
+                        activeDot={{ r: 5 }}
+                        animationDuration={800}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </section>
+
+            {/* Data Table + Export */}
+            <section
+              className="wd-card wd-card-hover"
+              style={{
+                padding: "1rem",
+                marginBottom: "1.5rem",
+                overflowX: "auto",
+              }}
+            >
+              <div
+                style={{
+                  marginBottom: "0.75rem",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "0.75rem",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: "1rem",
+                    margin: 0,
+                    color: COLORS.primaryText,
+                  }}
+                >
+                  Student-Level Data
+                </h2>
+                <button className="wd-button" onClick={handleExportCsv}>
+                  ⬇️ Export Filtered CSV
+                </button>
+              </div>
+
+              <div style={{ maxWidth: 260, marginBottom: "0.75rem" }}>
+                <div className="wd-label">Quick Search (ID)</div>
+                <input
+                  type="text"
+                  placeholder="e.g., S010"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="wd-input"
+                />
+              </div>
+
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  fontSize: "0.9rem",
+                }}
+              >
+                <thead>
+                  <tr style={{ background: "#e0ebff" }}>
+                    <th style={{ textAlign: "left", padding: "0.35rem" }}>
+                      Student ID
+                    </th>
+                    <th style={{ textAlign: "right", padding: "0.35rem" }}>
+                      Sleep (hrs)
+                    </th>
+                    <th style={{ textAlign: "right", padding: "0.35rem" }}>
+                      Stress
+                    </th>
+                    <th style={{ textAlign: "right", padding: "0.35rem" }}>
+                      Anxiety
+                    </th>
+                    <th style={{ textAlign: "right", padding: "0.35rem" }}>
+                      Screen Time (hrs)
+                    </th>
+                    <th style={{ textAlign: "right", padding: "0.35rem" }}>
+                      Academic Score
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredData.map((d) => (
+                    <tr
+                      key={d.studentId}
+                      className="wd-table-row-hover"
+                      style={{ borderTop: `1px solid ${COLORS.border}` }}
+                    >
+                      <td style={{ padding: "0.35rem" }}>{d.studentId}</td>
+                      <td style={{ padding: "0.35rem", textAlign: "right" }}>
+                        {d.hoursSleep.toFixed(1)}
+                      </td>
+                      <td style={{ padding: "0.35rem", textAlign: "right" }}>
+                        {d.stressLevel}
+                      </td>
+                      <td style={{ padding: "0.35rem", textAlign: "right" }}>
+                        {d.anxietyScore}
+                      </td>
+                      <td style={{ padding: "0.35rem", textAlign: "right" }}>
+                        {d.screenTimeHours.toFixed(1)}
+                      </td>
+                      <td style={{ padding: "0.35rem", textAlign: "right" }}>
+                        {d.academicPerformance}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "0.8rem",
+                  color: COLORS.mutedText,
+                }}
+              >
+                Showing {filteredData.length} students (after filters and
+                search).
+              </div>
+            </section>
+
+            {/* Insights */}
+            <section className="wd-card wd-card-hover" style={{ padding: "1rem" }}>
+              <h2
+                style={{
+                  fontSize: "1rem",
+                  marginBottom: "0.5rem",
+                  color: COLORS.primaryText,
+                }}
+              >
+                Key Insights
+              </h2>
+              <ul
+                style={{
+                  paddingLeft: "1.1rem",
+                  color: "#111827",
+                  fontSize: "0.9rem",
+                  lineHeight: 1.5,
+                }}
+              >
+                <li>
+                  Students with <strong>7–8 hours of sleep</strong> tend to
+                  have <strong>the highest academic performance</strong>,
+                  supporting healthy sleep as a protective factor.
+                </li>
+                <li>
+                  As <strong>stress levels increase</strong>,
+                  <strong>average academic scores decrease</strong>, showing
+                  stress is a key risk factor for grades.
+                </li>
+                <li>
+                  Students with <strong>higher screen time</strong> generally
+                  show <strong>higher anxiety scores</strong>, suggesting
+                  digital habits may impact emotional well-being.
+                </li>
+                <li>
+                  Filters make it easy for counselors and advisors to focus on 
+                  <strong>high-risk groups</strong> (low sleep, high stress,
+                  high anxiety) and prioritize outreach.
+                </li>
+              </ul>
+            </section>
+          </div>
+        );
+      }
+
+    ReactDOM.render(<WellnessDashboard />, document.getElementById("root"));
+    </script>
+  </body>
+</html>
